@@ -206,3 +206,46 @@ def quick_move_stack(
     if remaining == source_count:
         return None
     return remaining, items, counts
+
+
+def quick_move_extreme_table_stack(
+    source_kind: str,
+    source_item: str,
+    source_count: int,
+    bench_items: Sequence[str | None],
+    bench_counts: Sequence[int],
+    player_items: Sequence[str | None],
+    player_counts: Sequence[int],
+    *,
+    max_stack: int = 64,
+) -> tuple[int, list[str | None], list[int], list[str | None], list[int]] | None:
+    """Plan one directional Extreme Table transfer across its documented slot groups.
+
+    source_kind is 'player', 'bench', or 'result'. Player items route to the
+    81-cell bench; bench and result items route to the 36 player slots.
+    This is a deterministic safe reference policy, not a bytecode-exact
+    reproduction of Forge's transfer ordering.
+    """
+    if len(bench_items) != 81 or len(bench_counts) != 81:
+        raise ValueError("Extreme Table bench must contain exactly 81 slots")
+    if len(player_items) != 36 or len(player_counts) != 36:
+        raise ValueError("player inventory must contain exactly 36 slots")
+    if source_kind == "player":
+        destination_items, destination_counts = bench_items, bench_counts
+        destination = "bench"
+    elif source_kind in ("bench", "result"):
+        destination_items, destination_counts = player_items, player_counts
+        destination = "player"
+    else:
+        raise ValueError("source_kind must be 'player', 'bench', or 'result'")
+
+    moved = quick_move_stack(
+        source_item, source_count, destination_items, destination_counts,
+        max_stack=max_stack,
+    )
+    if moved is None:
+        return None
+    remaining, new_items, new_counts = moved
+    if destination == "bench":
+        return remaining, new_items, new_counts, list(player_items), list(player_counts)
+    return remaining, list(bench_items), list(bench_counts), new_items, new_counts
