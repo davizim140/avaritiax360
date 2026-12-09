@@ -31,7 +31,8 @@ with zipfile.ZipFile(jar) as z:
         "infinity_hoe":"infinity_hoe", "infinity_helmet":"infinity_helmet",
         "infinity_chestplate":"infinity_chest", "infinity_leggings":"infinity_pants",
         "infinity_boots":"infinity_boots", "endest_pearl":"endest_pearl",
-        "crystal_matrix_ingot":"crystal_matrix_ingot", "skullfire_sword":"skullfire_sword",\n        "diamond_lattice":"diamond_lattice", "record_fragment":"record_fragment"
+        "crystal_matrix_ingot":"crystal_matrix_ingot", "skullfire_sword":"skullfire_sword",
+        "diamond_lattice":"diamond_lattice", "record_fragment":"record_fragment"
     }
     items=[]
     skipped_items=[]
