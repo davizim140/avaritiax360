@@ -9,7 +9,7 @@ classes=(
   remby.avaritia.tile.MachineTile
   remby.avaritia.tile.BaseItemStackHandler
   remby.avaritia.recipe.CompressorRecipe
-  remby.avaritia.init.Config
+  remby.avaritia.Config
   remby.avaritia.block.BaseBlock
   remby.avaritia.init.ModTypes
 )
