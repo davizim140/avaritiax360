@@ -89,6 +89,20 @@ with zipfile.ZipFile(jar) as z:
         display=lang.get(key, block_id.replace("_"," ").title())
         blocks.append({"id":block_id,"name":{"en_us":display},"texture":target,"material":material,"hardness":hardness})
 
+    # Experimental placeable placeholder: reuse the supported compressed-table cube texture.
+    # The actual 9x9 screen and crafting engine are not registered by ConsoleCraft phase 1.
+    compressed_texture = out / "textures/double_compressed_crafting_table.png"
+    if compressed_texture.is_file():
+        target = "textures/extreme_crafting_table_experimental.png"
+        shutil.copyfile(compressed_texture, out / target)
+        blocks.append({
+            "id": "extreme_crafting_table_experimental",
+            "name": {"en_us": "Extreme Crafting Table (Experimental)"},
+            "texture": target,
+            "material": "wood",
+            "hardness": 5
+        })
+
     own_ids={x["id"] for x in items}|{x["id"] for x in blocks}
     recipes=[]
     skipped_recipes=[]
@@ -125,7 +139,7 @@ report={
  "native_pack_version":"0.2.0","blocks_emitted":len(blocks),"items_emitted":len(items),
  "recipes_emitted":len(recipes),"skipped_items":skipped_items,"skipped_blocks":skipped_blocks,
  "skipped_recipe_count":len(skipped_recipes),"skipped_recipes":skipped_recipes,
- "limitations":["Extreme Crafting recipes are preserved separately as experimental data and are not registered by ConsoleCraft phase 1","No Extreme Crafting Table engine/screen","No Neutronium Compressor behavior","No Infinity tool/armor abilities","No Endest Pearl projectile","No custom renderers or GUIs"]
+ "limitations":["Extreme Crafting recipes are preserved separately as experimental data and are not registered by ConsoleCraft phase 1","Extreme Crafting Table block is only a placeable visual placeholder; no 9x9 engine/screen","No Neutronium Compressor behavior","No Infinity tool/armor abilities","No Endest Pearl projectile","No custom renderers or GUIs"]
 }
 (out/"PORT-REPORT.json").write_text(json.dumps(report,indent=2,ensure_ascii=False)+"\n")
 print(json.dumps({k:report[k] for k in ("blocks_emitted","items_emitted","recipes_emitted","skipped_recipe_count","skipped_items","skipped_blocks")},indent=2))
