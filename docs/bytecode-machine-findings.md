@@ -39,7 +39,9 @@ ConsoleCraft tenha APIs equivalentes nem que as máquinas já funcionem no port.
   ingrediente.
 - `getCost()` retorna o custo armazenado; quando `calc=true`, passa o valor
   por `Compat.balanceCost(int)`. Logo, o custo efetivo pode depender da
-  compatibilidade/configuração externa.
+  compatibilidade/configuração externa. A classe `Compat` foi adicionada à
+  extração automática do próximo relatório para determinar essa fórmula; até
+  essa inspeção, não atribuir valores nem multiplicadores ao custo.
 - O tile tem dois slots principais no handler: entrada e saída. Mantém também
   um handler de um slot usado para testar a receita com o item retido.
 - Mantém estado de custo (`cost`), progresso (`progress`), item de entrada
