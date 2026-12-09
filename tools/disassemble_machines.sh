@@ -16,6 +16,11 @@ class_names=(
   BaseBlock
   ModTypes
   Compat
+  BaseContainer
+  CompressorContainer
+  CollectorContainer
+  ExtremeTableContainer
+  ExtremeTableTile
 )
 
 mapfile -t jar_entries < <(zipinfo -1 "$JAR")
