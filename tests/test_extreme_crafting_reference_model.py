@@ -5,6 +5,7 @@ from tools.extreme_crafting_reference_model import (
     matches_extreme_shaped,
     quick_move_stack,
     quick_move_extreme_table_stack,
+    shift_craft_extreme_shaped,
 )
 
 
@@ -226,6 +227,70 @@ class ExtremeTableRoutingTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             quick_move_extreme_table_stack("unknown", "iron", 1, self.bench_items, self.bench_counts, self.player_items, self.player_counts)
 
+
+
+class RepeatedShiftCraftTests(unittest.TestCase):
+    def make_state(self, ingredient_count):
+        grid = empty_grid()
+        counts = [[0] * 9 for _ in range(9)]
+        grid[4][4] = "gem"
+        counts[4][4] = ingredient_count
+        return grid, counts
+
+    def test_repeats_until_ingredients_are_exhausted(self):
+        grid, counts = self.make_state(3)
+        result = shift_craft_extreme_shaped(
+            grid, counts, [None] * 36, [0] * 36,
+            ["A"], {"A": "gem"}, "infinity_ingot", 1)
+        crafted, new_grid, new_counts, player_items, player_counts = result
+        self.assertEqual(crafted, 3)
+        self.assertIsNone(new_grid[4][4])
+        self.assertEqual(new_counts[4][4], 0)
+        self.assertEqual(player_items[0], "infinity_ingot")
+        self.assertEqual(player_counts[0], 3)
+
+    def test_full_player_inventory_does_not_consume_ingredients(self):
+        grid, counts = self.make_state(2)
+        items, qty = ["stone"] * 36, [64] * 36
+        result = shift_craft_extreme_shaped(
+            grid, counts, items, qty, ["A"], {"A": "gem"},
+            "infinity_ingot", 1)
+        self.assertEqual(result[0], 0)
+        self.assertEqual(result[1], grid)
+        self.assertEqual(result[2], counts)
+        self.assertEqual(result[3], items)
+        self.assertEqual(result[4], qty)
+
+    def test_stops_before_next_result_would_overflow(self):
+        grid, counts = self.make_state(3)
+        items, qty = ["infinity_ingot"] + [None] * 35, [63] + [0] * 35
+        result = shift_craft_extreme_shaped(
+            grid, counts, items, qty, ["A"], {"A": "gem"},
+            "infinity_ingot", 2)
+        self.assertEqual(result[0], 0)
+        self.assertEqual(result[2][4][4], 3)
+
+    def test_respects_max_crafts_limit(self):
+        grid, counts = self.make_state(5)
+        result = shift_craft_extreme_shaped(
+            grid, counts, [None] * 36, [0] * 36,
+            ["A"], {"A": "gem"}, "out", 1, max_crafts=2)
+        self.assertEqual(result[0], 2)
+        self.assertEqual(result[2][4][4], 3)
+        self.assertEqual(result[4][0], 2)
+
+    def test_does_not_mutate_input_inventories(self):
+        grid, counts = self.make_state(2)
+        original_grid = [row[:] for row in grid]
+        original_counts = [row[:] for row in counts]
+        player_items, player_counts = [None] * 36, [0] * 36
+        shift_craft_extreme_shaped(
+            grid, counts, player_items, player_counts,
+            ["A"], {"A": "gem"}, "out", 1)
+        self.assertEqual(grid, original_grid)
+        self.assertEqual(counts, original_counts)
+        self.assertEqual(player_items, [None] * 36)
+        self.assertEqual(player_counts, [0] * 36)
 
 if __name__ == "__main__":
     unittest.main()
