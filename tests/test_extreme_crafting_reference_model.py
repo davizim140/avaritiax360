@@ -1,6 +1,10 @@
 import unittest
 
-from tools.extreme_crafting_reference_model import craft_extreme_shaped_once, matches_extreme_shaped
+from tools.extreme_crafting_reference_model import (
+    craft_extreme_shaped_once,
+    matches_extreme_shaped,
+    quick_move_stack,
+)
 
 
 def empty_grid():
@@ -144,6 +148,42 @@ class ExtremeCraftingTransactionTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             craft_extreme_shaped_once(empty_grid(), [[0] * 8 for _ in range(9)],
                                       ["A"], {"A": "a"}, "out", 1)
+
+
+
+class QuickMoveTransferTests(unittest.TestCase):
+    def test_merges_matching_stacks_before_using_empty_slots(self):
+        result = quick_move_stack("iron", 70, ["iron", None, "gold"], [60, 0, 3])
+        self.assertEqual(result[0], 0)
+        self.assertEqual(result[1], ["iron", "iron", "gold"])
+        self.assertEqual(result[2], [64, 66, 3] if False else [64, 6, 3])
+
+    def test_spreads_over_multiple_empty_slots(self):
+        result = quick_move_stack("dust", 130, [None, None, None], [0, 0, 0])
+        self.assertEqual(result[0], 0)
+        self.assertEqual(result[2], [64, 64, 2])
+
+    def test_partial_transfer_when_targets_are_nearly_full(self):
+        result = quick_move_stack("iron", 10, ["iron", "gold"], [60, 64])
+        self.assertEqual(result[0], 6)
+        self.assertEqual(result[2], [64, 64])
+
+    def test_returns_none_when_no_capacity(self):
+        self.assertIsNone(quick_move_stack("iron", 5, ["iron"], [64]))
+
+    def test_does_not_mutate_target_arrays(self):
+        items, counts = [None, "iron"], [0, 2]
+        quick_move_stack("iron", 5, items, counts)
+        self.assertEqual(items, [None, "iron"])
+        self.assertEqual(counts, [0, 2])
+
+    def test_rejects_inconsistent_empty_slot(self):
+        with self.assertRaises(ValueError):
+            quick_move_stack("iron", 2, [None], [1])
+
+    def test_rejects_mismatched_arrays(self):
+        with self.assertRaises(ValueError):
+            quick_move_stack("iron", 2, [None], [])
 
 
 if __name__ == "__main__":
