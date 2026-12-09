@@ -7,6 +7,7 @@ Este documento transforma a análise do JAR em requisitos implementáveis para o
 ### Evidência encontrada
 - Avaritia 4.0.5 possui a classe `CollectorTile`.
 - O coletor referencia `neutron_pile` e uma velocidade de coleta configurável.
+- A velocidade padrão foi confirmada como 1; o limite original é `7111 / speed` chamadas de `work()`.
 - O bloco tem associação própria a tile/entity e menu/tela no Forge original.
 
 ### Comportamento que o port deve reproduzir
@@ -36,6 +37,8 @@ O marcador `SOURCE_DEFAULT_REQUIRED` é intencional: o valor numérico original 
 ### Evidência encontrada
 - Avaritia 4.0.5 possui `CompressorTile` e um sistema próprio `CompressorRecipe`.
 - O bloco possui menu/tela dedicados.
+- No handler principal, o slot 1 é a entrada consumida e o slot 0 é usado como saída do resultado.
+- O estado `cost`, `input` (item retido) e `ejecting` é salvo em NBT pelo tile. Não tratar o campo de interface `progress` como um temporizador persistente sem evidência adicional.
 - Não é correto tratar o compressor como uma fornalha: o tipo de receita e as regras de processamento são próprios.
 
 ### Comportamento que o port deve reproduzir
@@ -52,11 +55,14 @@ O marcador `SOURCE_DEFAULT_REQUIRED` é intencional: o valor numérico original 
 ```json
 {
   "machine": "avaritia:neutronium_compressor",
+  "cost": 0,
   "progress": 0,
   "recipe_id": null,
-  "input": [],
-  "output": [],
-  "schema": 1
+  "retained_input": null,
+  "ejecting": false,
+  "input_slot": [],
+  "output_slot": [],
+  "schema": 2
 }
 ```
 
@@ -74,7 +80,7 @@ O marcador `SOURCE_DEFAULT_REQUIRED` é intencional: o valor numérico original 
 |---|---|
 | Registro de blocos interativos | Detectar colocação, quebra e interação |
 | Inventário por bloco/slot | Guardar entrada e saída |
-| Tick ou atualização por bloco | Avançar processamento |
+| Tick ou atualização por bloco | Consumir unidades e tentar concluir receitas |
 | Persistência NBT/JSON equivalente | Manter progresso e itens após reiniciar |
 | UI/container ou menu nativo | Exibir e permitir mover itens |
 | API de registro de receitas customizadas | Registrar as receitas específicas do compressor |
@@ -91,9 +97,9 @@ Sem documentação ou exemplos dessas APIs, escrever chamadas concretas seria in
 
 ### Compressor
 - [ ] Inserir uma combinação válida retirada das receitas originais do compressor.
-- [ ] Confirmar que o resultado só aparece ao concluir o tempo de processamento.
+- [ ] Confirmar que o resultado aparece quando o custo exigido é acumulado, sem presumir um tempo mínimo de fabricação.
 - [ ] Encher a saída e confirmar que ingredientes não são consumidos.
-- [ ] Salvar durante o processamento e confirmar retomada sem duplicação.
+- [ ] Salvar com custo parcial e confirmar restauração de `cost`, item retido e modo de ejeção sem duplicação.
 
 ## Estado desta fase
 **ESPECIFICAÇÃO DOCUMENTADA — NÃO IMPLEMENTADA NO MOTOR.** A próxima implementação depende de uma referência real da API do ConsoleCraft (documentação, exemplo de mod com bloco interativo ou logs que mostrem os eventos disponíveis). O pacote 0.2.0 permanece sem máquinas funcionais.
