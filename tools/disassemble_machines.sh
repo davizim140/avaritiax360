@@ -53,7 +53,7 @@ done
 # Preserve the original GUI textures instead of recreating them from guesses.
 gui_entries=()
 for entry in "${jar_entries[@]}"; do
-  if [[ "$entry" == assets/avaritia/textures/gui/*.png ]]; then
+  if [[ "$entry" == *textures/gui/*.png ]]; then
     gui_entries+=("$entry")
   fi
 done
