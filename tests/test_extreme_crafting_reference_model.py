@@ -4,6 +4,7 @@ from tools.extreme_crafting_reference_model import (
     craft_extreme_shaped_once,
     matches_extreme_shaped,
     quick_move_stack,
+    quick_move_extreme_table_stack,
 )
 
 
@@ -184,6 +185,46 @@ class QuickMoveTransferTests(unittest.TestCase):
     def test_rejects_mismatched_arrays(self):
         with self.assertRaises(ValueError):
             quick_move_stack("iron", 2, [None], [])
+
+
+
+class ExtremeTableRoutingTests(unittest.TestCase):
+    def setUp(self):
+        self.bench_items = [None] * 81
+        self.bench_counts = [0] * 81
+        self.player_items = [None] * 36
+        self.player_counts = [0] * 36
+
+    def test_player_stack_routes_to_81_slot_bench(self):
+        result = quick_move_extreme_table_stack("player", "iron", 70, self.bench_items, self.bench_counts, self.player_items, self.player_counts)
+        self.assertEqual(result[0], 0)
+        self.assertEqual(result[1][:2], ["iron", "iron"])
+        self.assertEqual(result[2][:2], [64, 6])
+
+    def test_bench_stack_routes_to_36_slot_player_inventory(self):
+        bi, bc = self.bench_items[:], self.bench_counts[:]
+        bi[80], bc[80] = "dust", 12
+        result = quick_move_extreme_table_stack("bench", "dust", 12, bi, bc, self.player_items, self.player_counts)
+        self.assertEqual(result[0], 0)
+        self.assertEqual(result[3][0], "dust")
+        self.assertEqual(result[4][0], 12)
+
+    def test_result_routes_to_player_inventory(self):
+        result = quick_move_extreme_table_stack("result", "infinity_ingot", 1, self.bench_items, self.bench_counts, self.player_items, self.player_counts)
+        self.assertEqual(result[0], 0)
+        self.assertEqual(result[3][0], "infinity_ingot")
+
+    def test_full_destination_does_not_move_result(self):
+        items, counts = ["cobble"] * 36, [64] * 36
+        self.assertIsNone(quick_move_extreme_table_stack("result", "infinity_ingot", 1, self.bench_items, self.bench_counts, items, counts))
+
+    def test_invalid_group_size_is_rejected(self):
+        with self.assertRaises(ValueError):
+            quick_move_extreme_table_stack("player", "iron", 1, [None] * 80, [0] * 80, self.player_items, self.player_counts)
+
+    def test_invalid_source_kind_is_rejected(self):
+        with self.assertRaises(ValueError):
+            quick_move_extreme_table_stack("unknown", "iron", 1, self.bench_items, self.bench_counts, self.player_items, self.player_counts)
 
 
 if __name__ == "__main__":
