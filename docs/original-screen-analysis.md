@@ -1,37 +1,46 @@
 # Reconstrução das telas originais
 
-Fonte: bytecode das classes do JAR Avaritia 1.16.5, extraído no workflow #32 (commit `9251fe2`).
+Fonte: bytecode e recursos do JAR Avaritia 1.16.5, extraídos no GitHub Actions.
 
-## Identificadores e dimensões
+## Texturas originais recuperadas
 
 A classe base `BaseContainerScreen.baseLoc(nome)` monta o recurso como
 `avaritia:textures/gui/<nome>.png`.
 
-| Tela | Recurso | Dimensão da tela |
-|---|---|---:|
-| CompressorScreen | `compressor_gui.png` | 176×166 |
-| CollectorScreen | `collector_gui.png` | 176×166 |
-| ExtremeTableScreen | `extreme_gui.png` | 238×256 |
+| Tela | Arquivo recuperado | Dimensão real do PNG | Área da tela |
+|---|---|---:|---:|
+| CompressorScreen | `compressor_gui.png` | 256×256 | 176×166 |
+| CollectorScreen | `collector_gui.png` | 176×166 | 176×166 |
+| ExtremeTableScreen | `extreme_gui.png` | 256×256 | 238×256 |
 
-A classe base mantém uma textura estática compartilhada e desenha títulos e rótulos. A tela do compressor também consulta os dados sincronizados do container: custo atual no índice 0 e custo requerido no índice 2. O valor é apresentado como `atual / requerido`, com rótulos de entrada, saída e progresso. O percentual exibido é texto de UI; não deve ser confundido com um cronômetro de produção.
+Os três arquivos foram extraídos do JAR original para `output/gui-assets/assets/avaritia/textures/gui/`. O artefato de CI preserva os PNGs originais, sem redesenhá-los. Os tamanhos acima foram lidos dos cabeçalhos PNG; no compressor e na Extreme Table, a área de tela é menor que a textura de origem.
 
-As telas individuais delegam a renderização principal à classe base; elas definem a textura e as dimensões. Isso indica que a maior parte da interface é compartilhada e dirigida pelo tipo de container.
+## O que a tela desenha
 
-## O que a extração automatizada precisa entregar
+- Compressor: fundo com entrada, ícone de processamento, saída, inventário do jogador e espaços para dados de custo/progresso. A tela consulta custo atual no índice 0 e custo requerido no índice 2 do array sincronizado. O custo aparece como `atual / requerido`.
+- Collector: fundo com um slot central de saída e inventário do jogador.
+- Extreme Crafting: fundo com matriz 9×9, seta e saída, além do inventário do jogador.
 
-O script de análise deve:
-- extrair as classes `BaseContainerScreen`, `CompressorScreen`, `CollectorScreen` e `ExtremeTableScreen`;
-- procurar texturas em qualquer caminho do JAR que contenha `textures/gui/`, não apenas em um prefixo fixo;
-- preservar a lista de caminhos originais e os PNGs no artefato da CI.
+A classe base desenha títulos e rótulos compartilhados. As classes individuais definem a textura e as dimensões e delegam a renderização comum.
 
-Se o JAR não tiver os três PNGs nos caminhos esperados, a lista de extração mostrará isso; não vamos criar substitutos e chamá-los de texturas originais.
+## Caminhos no artefato
+
+```text
+gui-assets/
+└── assets/avaritia/textures/gui/
+    ├── collector_gui.png
+    ├── compressor_gui.png
+    ├── extreme_gui.png
+    └── GUI-ASSET-LIST.txt
+```
 
 ## Plano de adaptação para ConsoleCraft
 
-- Compressor e Collector: telas compactas de 176×166, com inventário do jogador e elementos específicos da máquina.
-- Extreme Crafting: tela alta de 238×256, necessária para acomodar a matriz 9×9 e a saída.
-- O desenho pode ser reproduzido com sprites/atlas se o loader oferecer renderização de tela. Interação, slots, sincronização e persistência precisam de suporte funcional no loader; PNG sozinho não fornece essas capacidades.
+- Reutilizar os três PNGs originais como referência visual, se o loader aceitar texturas para UI.
+- Compressor e Collector usam área compacta de 176×166; Extreme Crafting usa 238×256.
+- A matriz 9×9 exige 81 slots reais e cálculo/consumo correto da receita.
+- Interação, slots, sincronização e persistência precisam de suporte funcional no loader; PNG sozinho não fornece essas capacidades.
 
 ## Limite atual
 
-Esta análise reconstrói recursos e parâmetros da implementação Forge original. Ainda não existe confirmação de API equivalente no ConsoleCraft, portanto nenhuma dessas telas está implementada ou testada no Xbox 360.
+As texturas e classes originais foram extraídas com sucesso, mas ainda não existe confirmação de API equivalente no ConsoleCraft. Os PNGs são recursos originais de referência, não menus implementados nem testados no Xbox 360.
