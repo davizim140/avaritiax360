@@ -51,3 +51,10 @@ O catálogo de 15 receitas continua em `experimental/extreme_recipes.json` com e
 `shift_craft_extreme_shaped` simula a retirada repetida do resultado para o inventário do jogador. Em cada ciclo, exige uma receita válida e espaço para entregar a pilha completa do resultado; só então consome um item de cada célula ocupada e registra a entrega. Para quando os ingredientes acabam, a próxima pilha não cabe ou o limite defensivo de ciclos é atingido. O estado inicial nunca é mutado e o retorno contém a quantidade de fabricações, a grade restante e o inventário atualizado do jogador.
 
 Essa é uma política transacional offline. Não comprova a semântica exata do clique do Forge, nem implementa sincronização, eventos de container ou execução no ConsoleCraft/Xbox.
+
+
+## Persistência da bancada 9×9
+
+As funções `snapshot_extreme_table` e `restore_extreme_table` criam e validam um snapshot JSON com versão de esquema, dimensões fixas 9×9, IDs dos itens e contagens por slot. A restauração rejeita versões desconhecidas, dimensões incorretas, contagens negativas e divergências entre slot vazio e contagem zero. O snapshot é independente dos arrays de entrada.
+
+Isso define um contrato de dados para futura adaptação ao salvamento do ConsoleCraft. Não grava arquivos de mundo nem implementa NBT, banco interno, callbacks de load/save ou compatibilidade com saves reais do Xbox.
