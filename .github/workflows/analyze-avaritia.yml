@@ -15,13 +15,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Download the pinned Avaritia release asset
+      - name: Download and verify the pinned Avaritia release asset
         run: |
           curl -fL --retry 3 \
             "https://github.com/davizim140/avaritiax360/releases/download/Teste/Avaritia-1.16.5-4.0.5-universal.jar" \
             -o Avaritia.jar
-          echo "SHA256:"
-          sha256sum Avaritia.jar
+          echo "600738683adf602fffcdbc213fbacc1d1a02db2800191d63803bd29fb3b5cada  Avaritia.jar" | sha256sum -c -
       - name: Inspect JAR and extract conversion inputs
         run: python3 tools/analyze_avaritia.py Avaritia.jar
       - uses: actions/upload-artifact@v4
