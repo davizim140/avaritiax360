@@ -13,11 +13,15 @@ from the Avaritia 1.16.5 bytecode:
   without clearing the stored progress.
 - On a completed cycle, exactly one output item is inserted and progress resets.
 
-The model also checks these invariants:
+The Compressor reference model now covers the source-observed state transitions separately:
 
-- Compressor input consumption and output insertion are atomic.
-- Insufficient input or output space must not partially consume ingredients.
-- Machine state must survive a serialize/restore round trip.
+- Consuming input increments retained-item count and cost one-for-one, up to the recipe cost, and resets progress.
+- A result is emitted only when accumulated cost reaches the recipe requirement and the output has capacity.
+- Emitting a result subtracts the recipe cost; retained input is cleared when cost reaches zero.
+- Ejection transfers retained units to an auxiliary destination and reduces cost by the amount actually transferred.
+- Compressor state round-trips through a serialization-shaped payload.
+
+These are offline transition tests, not a claim that the ConsoleCraft engine invokes them.
 
 ## Important limits
 
