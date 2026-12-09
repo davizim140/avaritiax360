@@ -323,3 +323,56 @@ def shift_craft_extreme_shaped(
         crafted += 1
 
     return crafted, cells, qty, p_items, p_counts
+
+
+EXTREME_TABLE_STATE_VERSION = 1
+
+
+def snapshot_extreme_table(grid: Grid, counts: Sequence[Sequence[int]]) -> dict:
+    """Create a versioned JSON-safe snapshot of the 81-cell bench state."""
+    cells = _normalize_grid(grid)
+    if len(counts) != 9 or any(len(row) != 9 for row in counts):
+        raise ValueError("count grid must be exactly 9x9")
+    qty = [list(row) for row in counts]
+    for y in range(9):
+        for x in range(9):
+            count = qty[y][x]
+            item = cells[y][x]
+            if not isinstance(count, int) or count < 0:
+                raise ValueError("item counts must be non-negative integers")
+            if (item is None) != (count == 0):
+                raise ValueError("empty item IDs and zero counts must agree")
+    return {
+        "schema_version": EXTREME_TABLE_STATE_VERSION,
+        "width": 9,
+        "height": 9,
+        "items": cells,
+        "counts": qty,
+    }
+
+
+def restore_extreme_table(payload: Mapping[str, object]) -> tuple[list[list[Cell]], list[list[int]]]:
+    """Restore a validated snapshot; rejects unknown versions and malformed data."""
+    if not isinstance(payload, Mapping):
+        raise ValueError("snapshot must be an object")
+    if payload.get("schema_version") != EXTREME_TABLE_STATE_VERSION:
+        raise ValueError("unsupported Extreme Table snapshot version")
+    if payload.get("width") != 9 or payload.get("height") != 9:
+        raise ValueError("snapshot dimensions must be 9x9")
+    raw_items = payload.get("items")
+    raw_counts = payload.get("counts")
+    if not isinstance(raw_items, list) or not isinstance(raw_counts, list):
+        raise ValueError("snapshot items and counts must be arrays")
+    cells = _normalize_grid(raw_items)
+    if len(raw_counts) != 9 or any(not isinstance(row, list) or len(row) != 9 for row in raw_counts):
+        raise ValueError("snapshot counts must be a 9x9 array")
+    qty = [list(row) for row in raw_counts]
+    for y in range(9):
+        for x in range(9):
+            count = qty[y][x]
+            item = cells[y][x]
+            if not isinstance(count, int) or count < 0:
+                raise ValueError("snapshot counts must be non-negative integers")
+            if (item is None) != (count == 0):
+                raise ValueError("snapshot item IDs and counts are inconsistent")
+    return cells, qty
