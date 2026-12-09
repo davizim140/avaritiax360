@@ -16,6 +16,7 @@ on:
       - "docs/phase-3-machines.md"
       - "docs/menu-and-bench-ui-plan.md"
       - "docs/original-container-layouts.md"
+      - "docs/original-screen-analysis.md"
   workflow_dispatch:
 
 permissions:
@@ -57,6 +58,7 @@ jobs:
             output/avaritia-consolecraft/mod.json
             output/avaritia-consolecraft/experimental/extreme_recipes.json
             output/avaritia-report.md
-            output/bytecode-machines/**\n            output/gui-assets/**
+            output/bytecode-machines/**
+            output/gui-assets/**
           if-no-files-found: error
           retention-days: 30
