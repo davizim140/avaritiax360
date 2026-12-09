@@ -14,6 +14,7 @@ on:
       - "docs/machine-reference-model.md"
       - "docs/bytecode-machine-findings.md"
       - "docs/phase-3-machines.md"
+      - "docs/menu-and-bench-ui-plan.md"
   workflow_dispatch:
 
 permissions:
