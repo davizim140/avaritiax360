@@ -4,7 +4,7 @@ on:
   push:
     paths:
       - ".github/workflows/analyze-avaritia.yml"
-      - "tools/analyze_avaritia.py"
+      - "tools/analyze_avaritia.py"\n      - "tools/build_consolecraft.py"
   workflow_dispatch:
 
 permissions:
@@ -30,6 +30,6 @@ jobs:
             output/avaritia-report.md
             output/avaritia-report.json
             output/avaritia-class-strings.json
-            output/avaritia-source-assets.zip
+            output/avaritia-source-assets.zip\n            output/avaritia-consolecraft-0.1.0.zip\n            output/avaritia-consolecraft/PORT-REPORT.json\n            output/avaritia-consolecraft/mod.json
           if-no-files-found: error
           retention-days: 30
