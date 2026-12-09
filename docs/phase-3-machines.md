@@ -24,13 +24,13 @@ Este documento transforma a análise do JAR em requisitos implementáveis para o
 {
   "machine": "avaritia:neutron_collector",
   "progress": 0,
-  "progress_max": "SOURCE_DEFAULT_REQUIRED",
+  "speed": 1,
   "output": [],
   "schema": 1
 }
 ```
 
-O marcador `SOURCE_DEFAULT_REQUIRED` é intencional: o valor numérico original ainda precisa ser confirmado no bytecode/código, não adivinhado.
+O limite padrão confirmado é 7.111 chamadas de `work()` quando `speed = 1`; o limite deve ser recalculado como `7111 / speed` usando divisão inteira.
 
 ## 2. Neutronium Compressor
 
@@ -58,12 +58,11 @@ O marcador `SOURCE_DEFAULT_REQUIRED` é intencional: o valor numérico original 
 {
   "machine": "avaritia:neutronium_compressor",
   "cost": 0,
-  "cost": 0,
   "retained_input": null,
   "ejecting": false,
   "input_slot": [],
   "output_slot": [],
-  "schema": 3
+  "schema": 1
 }
 ```
 
