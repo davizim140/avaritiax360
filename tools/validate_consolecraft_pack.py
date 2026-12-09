@@ -23,6 +23,12 @@ def main():
 
     manifest, report, extreme = map(load, (manifest_path, report_path, extreme_path))
     blocks, items, recipes = manifest["blocks"], manifest["items"], manifest["recipes"]
+    if manifest.get("version") != "0.2.1":
+        errors.append("package version must be 0.2.1, got " + repr(manifest.get("version")))
+    if report.get("native_pack_version") != manifest.get("version"):
+        errors.append("manifest version differs from PORT-REPORT native_pack_version")
+    if not any(b.get("id") == "extreme_crafting_table_experimental" for b in blocks):
+        errors.append("experimental Extreme Crafting Table placeholder is missing")
     ids = {x["id"] for x in blocks + items}
     if len(ids) != len(blocks) + len(items):
         errors.append("duplicate block/item identifiers")
