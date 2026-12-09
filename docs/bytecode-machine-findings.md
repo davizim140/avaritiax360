@@ -38,10 +38,15 @@ ConsoleCraft tenha APIs equivalentes nem que as máquinas já funcionem no port.
 - A correspondência da receita testa o slot 0 do handler contra esse único
   ingrediente.
 - `getCost()` retorna o custo armazenado; quando `calc=true`, passa o valor
-  por `Compat.balanceCost(int)`. Logo, o custo efetivo pode depender da
-  compatibilidade/configuração externa. A classe `Compat` foi adicionada à
-  extração automática do próximo relatório para determinar essa fórmula; até
-  essa inspeção, não atribuir valores nem multiplicadores ao custo.
+  por `Compat.balanceCost(int)`. A fórmula confirmada no bytecode é
+  `max(0, custo + modificador) * max(0, multiplicador)`. Sem mods de integração
+  e com as opções adicionais em zero, os padrões são `modificador=0` e
+  `multiplicador=1`, portanto o custo permanece igual ao valor da receita.
+  Mods opcionais podem somar modificadores e multiplicadores; por exemplo,
+  Botania soma 50 ao modificador, AE2 soma 200, Mekanism soma 501, Draconic
+  Evolution soma 300 e 1 ao multiplicador. Torcherino soma 2 ao multiplicador;
+  outros mods têm ajustes próprios. A configuração também soma `modifier` e
+  `multiplier` definidos pelo usuário antes de aplicar o limite mínimo zero.
 - O tile tem dois slots principais no handler: entrada e saída. Mantém também
   um handler de um slot usado para testar a receita com o item retido.
 - Mantém estado de custo (`cost`), progresso (`progress`), item de entrada
@@ -70,8 +75,8 @@ ConsoleCraft tenha APIs equivalentes nem que as máquinas já funcionem no port.
 **Limites da análise:** o bytecode de `CompressorTile.work()` incrementa
 `progress` apenas como estado publicado para a interface; não há comparação
 com um tempo-alvo antes de tentar a saída. A taxa real depende da frequência
-com que o motor chama `work()`. Os valores efetivos de custo de cada receita
-dependem dos dados de receita e, quando `calc=true`, de `Compat.balanceCost`.
+com que o motor chama `work()`. Os valores efetivos de custo de cada receita dependem dos dados de receita e,
+quando `calc=true`, de `Compat.balanceCost`; a fórmula está documentada acima.
 Não assumir que
 um JSON comum do catálogo do port equivale a uma `CompressorRecipe` registrada
 no Forge.
