@@ -132,11 +132,11 @@ with zipfile.ZipFile(jar) as z:
         recipes.append(obj)
         (out/"recipes"/(Path(path).stem+".json")).write_text(json.dumps(obj,indent=2,ensure_ascii=False)+"\n")
 
-manifest={"id":"avaritia","name":"Avaritia — ConsoleCraft Native","version":"0.2.0","blocks":blocks,"items":items,"recipes":recipes}
+manifest={"id":"avaritia","name":"Avaritia — ConsoleCraft Native","version":"0.2.1","blocks":blocks,"items":items,"recipes":recipes}
 (out/"mod.json").write_text(json.dumps(manifest,indent=2,ensure_ascii=False)+"\n")
 report={
  "source_jar":jar.name,"source_sha256":hashlib.sha256(jar.read_bytes()).hexdigest(),
- "native_pack_version":"0.2.0","blocks_emitted":len(blocks),"items_emitted":len(items),
+ "native_pack_version":"0.2.1","blocks_emitted":len(blocks),"items_emitted":len(items),
  "recipes_emitted":len(recipes),"skipped_items":skipped_items,"skipped_blocks":skipped_blocks,
  "skipped_recipe_count":len(skipped_recipes),"skipped_recipes":skipped_recipes,
  "limitations":["Extreme Crafting recipes are preserved separately as experimental data and are not registered by ConsoleCraft phase 1","Extreme Crafting Table block is only a placeable visual placeholder; no 9x9 engine/screen","No Neutronium Compressor behavior","No Infinity tool/armor abilities","No Endest Pearl projectile","No custom renderers or GUIs"]
