@@ -9,6 +9,7 @@ on:
       - "tools/build_extreme_catalog.py"
       - "tools/package_consolecraft.py"
       - "tools/disassemble_machines.sh"
+      - "tools/verify_gui_assets.py"
       - "tools/machine_reference_model.py"
       - "tests/test_machine_reference_model.py"
       - "docs/machine-reference-model.md"
@@ -43,7 +44,7 @@ jobs:
         run: python3 tools/analyze_avaritia.py Avaritia.jar
       - name: Disassemble machine implementation classes
         run: bash tools/disassemble_machines.sh Avaritia.jar
-      - name: Generate ConsoleCraft native baseline
+      - name: Verify original GUI textures\n        run: python3 tools/verify_gui_assets.py\n      - name: Generate ConsoleCraft native baseline
         run: python3 tools/build_consolecraft.py Avaritia.jar
       - name: Preserve source-faithful Extreme Crafting recipes
         run: python3 tools/build_extreme_catalog.py Avaritia.jar
@@ -60,5 +61,6 @@ jobs:
             output/avaritia-report.md
             output/bytecode-machines/**
             output/gui-assets/**
+            docs/original-screen-analysis.md
           if-no-files-found: error
           retention-days: 30
