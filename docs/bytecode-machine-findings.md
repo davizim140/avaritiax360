@@ -66,10 +66,11 @@ ConsoleCraft tenha APIs equivalentes nem que as máquinas já funcionem no port.
   extração normal.
 
 **Limites da análise:** o bytecode de `CompressorTile.work()` incrementa
-`progress`, mas não foi identificado nesse método um limiar de tempo que
-precise ser alcançado antes de produzir; a saída depende da combinação aceitar
-o resultado. Os valores efetivos de custo de cada receita dependem dos dados
-de receita e, quando `calc=true`, de `Compat.balanceCost`. Não assumir que
+`progress` apenas como estado publicado para a interface; não há comparação
+com um tempo-alvo antes de tentar a saída. A taxa real depende da frequência
+com que o motor chama `work()`. Os valores efetivos de custo de cada receita
+dependem dos dados de receita e, quando `calc=true`, de `Compat.balanceCost`.
+Não assumir que
 um JSON comum do catálogo do port equivale a uma `CompressorRecipe` registrada
 no Forge.
 
