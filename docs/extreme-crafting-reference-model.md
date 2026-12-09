@@ -33,7 +33,7 @@ O helper é genérico: ainda não decide o sentido do shift-click, quais faixas 
 
 ## Limites importantes
 
-O modelo representa uma única fabricação e uma saída de uma pilha com capacidade configurável (64 por padrão). Ainda não implementa shift-click, slots reais do jogador, sincronização multiplayer, salvamento do mundo, bloqueios concorrentes ou transação nativa no Xbox. Isso precisa ser adaptado às APIs reais do ConsoleCraft antes de ser considerado jogável.
+O modelo representa uma única fabricação e uma saída de uma pilha com capacidade configurável (64 por padrão). Ainda não integra os slots reais da bancada e do jogador, não implementa a lógica de direção/roteamento do container, sincronização multiplayer, salvamento do mundo, bloqueios concorrentes ou transação nativa no Xbox. Isso precisa ser adaptado às APIs reais do ConsoleCraft antes de ser considerado jogável.
 
 O catálogo de 15 receitas continua em `experimental/extreme_recipes.json` com estado `DATA_ONLY_NOT_REGISTERED`. Este modelo testa semântica offline; não ativa essas receitas no loader.
 
