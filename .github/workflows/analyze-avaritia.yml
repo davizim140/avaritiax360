@@ -8,6 +8,7 @@ on:
       - "tools/build_consolecraft.py"
       - "tools/build_extreme_catalog.py"
       - "tools/package_consolecraft.py"
+      - "tools/disassemble_machines.sh"
       - "tools/machine_reference_model.py"
       - "tests/test_machine_reference_model.py"
       - "docs/machine-reference-model.md"
@@ -21,6 +22,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
       - name: Test abstract machine invariants
         run: python3 -m unittest discover -s tests -v
       - name: Download and verify the pinned Avaritia release asset
@@ -31,6 +36,8 @@ jobs:
           echo "600738683adf602fffcdbc213fbacc1d1a02db2800191d63803bd29fb3b5cada  Avaritia.jar" | sha256sum -c -
       - name: Inspect JAR and extract conversion inputs
         run: python3 tools/analyze_avaritia.py Avaritia.jar
+      - name: Disassemble machine implementation classes
+        run: bash tools/disassemble_machines.sh Avaritia.jar
       - name: Generate ConsoleCraft native baseline
         run: python3 tools/build_consolecraft.py Avaritia.jar
       - name: Preserve source-faithful Extreme Crafting recipes
@@ -46,5 +53,6 @@ jobs:
             output/avaritia-consolecraft/mod.json
             output/avaritia-consolecraft/experimental/extreme_recipes.json
             output/avaritia-report.md
+            output/bytecode-machines/**
           if-no-files-found: error
           retention-days: 30
