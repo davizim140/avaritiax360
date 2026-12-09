@@ -15,6 +15,7 @@ on:
       - "docs/bytecode-machine-findings.md"
       - "docs/phase-3-machines.md"
       - "docs/menu-and-bench-ui-plan.md"
+      - "docs/original-container-layouts.md"
   workflow_dispatch:
 
 permissions:
