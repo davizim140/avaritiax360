@@ -52,8 +52,13 @@ def main():
         grid = recipe.get("grid", {})
         if grid != {"width": 9, "height": 9}:
             errors.append(f"non-9x9 Extreme recipe: {recipe.get('source')}")
-        if len(recipe.get("pattern", [])) != 9 or any(len(row) != 9 for row in recipe["pattern"]):
-            errors.append(f"invalid 9x9 pattern: {recipe.get('source')}")
+        pattern = recipe.get("pattern", [])
+        # Shaped recipes may use a compact pattern (for example 3x3 or 5x5)
+        # while being matched on the 9x9 Extreme Crafting grid. Do not require
+        # artificial padding: preserve and validate the original dimensions.
+        if (not pattern or len(pattern) > 9 or
+                any(not isinstance(row, str) or not row or len(row) > 9 for row in pattern)):
+            errors.append(f"invalid pattern dimensions for 9x9 grid: {recipe.get('source')}")
     if errors:
         print("\n".join(errors), file=sys.stderr)
         return 1
