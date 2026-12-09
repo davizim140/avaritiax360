@@ -161,3 +161,48 @@ def craft_extreme_shaped_once(
                 cells[y][x] = None
 
     return cells, qty, result_item, output_count + result_count
+
+
+def quick_move_stack(
+    source_item: str,
+    source_count: int,
+    target_items: Sequence[str | None],
+    target_counts: Sequence[int],
+    *,
+    max_stack: int = 64,
+) -> tuple[int, list[str | None], list[int]] | None:
+    """Offline shift-transfer primitive: merge compatible stacks, then fill empties.
+
+    Returns remaining source count and copied target arrays. Returns None when
+    no item can move or inputs are invalid. The source is considered consumed
+    by the caller only after this returned plan is committed.
+    """
+    if not source_item or source_count <= 0 or max_stack <= 0:
+        raise ValueError("source item, count and stack limit must be positive")
+    if len(target_items) != len(target_counts):
+        raise ValueError("target item/count arrays must have equal length")
+    items = list(target_items)
+    counts = list(target_counts)
+    for item, count in zip(items, counts):
+        if not isinstance(count, int) or count < 0 or count > max_stack:
+            raise ValueError("target stack count is outside valid limits")
+        if (item is None) != (count == 0):
+            raise ValueError("empty target item IDs and zero counts must agree")
+
+    remaining = source_count
+    # First merge into existing stacks of the same item.
+    for index, item in enumerate(items):
+        if item == source_item and remaining:
+            moved = min(remaining, max_stack - counts[index])
+            counts[index] += moved
+            remaining -= moved
+    # Then place into empty slots.
+    for index, item in enumerate(items):
+        if item is None and remaining:
+            moved = min(remaining, max_stack)
+            items[index] = source_item
+            counts[index] = moved
+            remaining -= moved
+    if remaining == source_count:
+        return None
+    return remaining, items, counts
