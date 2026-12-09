@@ -31,7 +31,7 @@ with zipfile.ZipFile(jar) as z:
         "infinity_hoe":"infinity_hoe", "infinity_helmet":"infinity_helmet",
         "infinity_chestplate":"infinity_chest", "infinity_leggings":"infinity_pants",
         "infinity_boots":"infinity_boots", "endest_pearl":"endest_pearl",
-        "crystal_matrix_ingot":"crystal_matrix_ingot", "skullfire_sword":"skullfire_sword"
+        "crystal_matrix_ingot":"crystal_matrix_ingot", "skullfire_sword":"skullfire_sword",\n        "diamond_lattice":"diamond_lattice", "record_fragment":"record_fragment"
     }
     items=[]
     skipped_items=[]
@@ -97,7 +97,7 @@ with zipfile.ZipFile(jar) as z:
         typ=obj.get("type")
         result=obj.get("result")
         result_id=result.get("item") if isinstance(result,dict) else None
-        if typ not in ("minecraft:crafting_shaped","minecraft:crafting_shapeless") or not result_id or not result_id.startswith("avaritia:"):
+        if typ not in ("minecraft:crafting_shaped","minecraft:crafting_shapeless","crafting_shaped","crafting_shapeless") or not result_id or not result_id.startswith("avaritia:"):
             skipped_recipes.append({"path":path,"reason":"not an ordinary recipe producing an Avaritia item"}); continue
         if obj.get("conditions"):
             skipped_recipes.append({"path":path,"reason":"conditional recipe requires runtime mod-condition evaluation"}); continue
