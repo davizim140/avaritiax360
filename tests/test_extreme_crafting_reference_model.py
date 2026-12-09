@@ -154,9 +154,9 @@ class ExtremeCraftingTransactionTests(unittest.TestCase):
 class QuickMoveTransferTests(unittest.TestCase):
     def test_merges_matching_stacks_before_using_empty_slots(self):
         result = quick_move_stack("iron", 70, ["iron", None, "gold"], [60, 0, 3])
-        self.assertEqual(result[0], 0)
+        self.assertEqual(result[0], 2)
         self.assertEqual(result[1], ["iron", "iron", "gold"])
-        self.assertEqual(result[2], [64, 66, 3] if False else [64, 6, 3])
+        self.assertEqual(result[2], [64, 64, 3])
 
     def test_spreads_over_multiple_empty_slots(self):
         result = quick_move_stack("dust", 130, [None, None, None], [0, 0, 0])
