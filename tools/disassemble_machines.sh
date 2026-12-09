@@ -15,6 +15,7 @@ class_names=(
   Config
   BaseBlock
   ModTypes
+  Compat
 )
 
 mapfile -t jar_entries < <(zipinfo -1 "$JAR")
