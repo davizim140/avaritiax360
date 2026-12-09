@@ -65,7 +65,7 @@ with zipfile.ZipFile(jar) as z:
     block_specs=[
         ("neutronium_block","neutronium","metal",10),
         ("crystal_matrix_block","crystal_matrix","metal",5),
-        ("infinity_block","infinity","metal",10),
+        ("infinity_block","infinity","metal",10),\n        ("compressed_crafting_table","compressed","wood",5),\n        ("double_compressed_crafting_table","double_compressed","wood",5),
     ]
     blocks=[]
     skipped_blocks=[]
