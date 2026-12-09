@@ -7,22 +7,32 @@ from tools.machine_reference_model import (
 
 
 class CollectorTests(unittest.TestCase):
-    def test_output_capacity_pauses_collection(self):
-        state = CollectorState(stored=10, progress=7)
-        self.assertEqual(
-            collector_tick(state, rate_units=3, output_capacity=10),
-            state,
-        )
+    def test_default_cycle_matches_verified_source_limit(self):
+        state = CollectorState()
+        for _ in range(7110):
+            state = collector_tick(state)
+        self.assertEqual(state, CollectorState(stored=0, progress=7110))
+        state = collector_tick(state)
+        self.assertEqual(state, CollectorState(stored=1, progress=0))
 
-    def test_collection_never_exceeds_capacity(self):
-        result = collector_tick(
-            CollectorState(stored=8), rate_units=5, output_capacity=10
-        )
-        self.assertEqual(result.stored, 10)
+    def test_speed_setting_uses_integer_division(self):
+        state = CollectorState()
+        for _ in range(3555):
+            state = collector_tick(state, speed=2)
+        self.assertEqual(state, CollectorState(stored=1, progress=0))
 
-    def test_rate_must_be_explicit_and_positive(self):
+    def test_full_output_pauses_without_losing_progress(self):
+        state = CollectorState(stored=64, progress=7100)
+        self.assertEqual(collector_tick(state), state)
+
+    def test_output_never_exceeds_slot_capacity(self):
+        state = CollectorState(stored=63, progress=7110)
+        result = collector_tick(state)
+        self.assertEqual(result, CollectorState(stored=64, progress=0))
+
+    def test_invalid_speed_is_rejected(self):
         with self.assertRaises(ValueError):
-            collector_tick(CollectorState(), rate_units=0, output_capacity=10)
+            collector_tick(CollectorState(), speed=0)
 
 
 class CompressorTests(unittest.TestCase):
