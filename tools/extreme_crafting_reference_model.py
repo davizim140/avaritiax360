@@ -249,3 +249,77 @@ def quick_move_extreme_table_stack(
     if destination == "bench":
         return remaining, new_items, new_counts, list(player_items), list(player_counts)
     return remaining, list(bench_items), list(bench_counts), new_items, new_counts
+
+
+def shift_craft_extreme_shaped(
+    grid: Grid,
+    counts: Sequence[Sequence[int]],
+    player_items: Sequence[str | None],
+    player_counts: Sequence[int],
+    pattern: Sequence[str],
+    key: Mapping[str, Ingredient],
+    result_item: str,
+    result_count: int,
+    *,
+    output_capacity: int = 64,
+    tags: Mapping[str, Sequence[str]] | None = None,
+    allow_mirror: bool = True,
+    max_crafts: int = 4096,
+) -> tuple[int, list[list[Cell]], list[list[int]], list[str | None], list[int]]:
+    """Plan repeated shift-crafting, delivering each full result before consuming.
+
+    Stops when the recipe no longer matches, the player inventory cannot accept
+    the complete next result stack, or max_crafts is reached. All inputs are
+    copied; each craft and its delivery are committed together in the returned
+    plan. This is an offline policy model, not the game's native container.
+    """
+    cells = _normalize_grid(grid)
+    if len(counts) != 9 or any(len(row) != 9 for row in counts):
+        raise ValueError("count grid must be exactly 9x9")
+    qty = [list(row) for row in counts]
+    for y in range(9):
+        for x in range(9):
+            if not isinstance(qty[y][x], int) or qty[y][x] < 0:
+                raise ValueError("item counts must be non-negative integers")
+            if (cells[y][x] is None) != (qty[y][x] == 0):
+                raise ValueError("empty item IDs and zero counts must agree")
+    if len(player_items) != 36 or len(player_counts) != 36:
+        raise ValueError("player inventory must contain exactly 36 slots")
+    if result_count <= 0 or output_capacity <= 0 or max_crafts <= 0:
+        raise ValueError("result count, capacity and max_crafts must be positive")
+
+    p_items = list(player_items)
+    p_counts = list(player_counts)
+    # Validate player inventory even when no recipe can be crafted.
+    for item, count in zip(p_items, p_counts):
+        if not isinstance(count, int) or count < 0 or count > output_capacity:
+            raise ValueError("player stack count is outside valid limits")
+        if (item is None) != (count == 0):
+            raise ValueError("empty player item IDs and zero counts must agree")
+
+    crafted = 0
+    while crafted < max_crafts:
+        match = find_extreme_shaped_match(
+            cells, pattern, key, tags, allow_mirror=allow_mirror
+        )
+        if match is None:
+            break
+        delivery = quick_move_stack(
+            result_item, result_count, p_items, p_counts,
+            max_stack=output_capacity,
+        )
+        if delivery is None or delivery[0] != 0:
+            break
+        # Craft and delivery are both possible: commit both to local copies.
+        next_state = craft_extreme_shaped_once(
+            cells, qty, pattern, key, result_item, result_count,
+            output_capacity=output_capacity, tags=tags,
+            allow_mirror=allow_mirror,
+        )
+        if next_state is None:
+            break
+        cells, qty, _, _ = next_state
+        _, p_items, p_counts = delivery
+        crafted += 1
+
+    return crafted, cells, qty, p_items, p_counts
