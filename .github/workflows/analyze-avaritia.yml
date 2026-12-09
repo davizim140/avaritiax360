@@ -12,6 +12,7 @@ on:
       - "tools/machine_reference_model.py"
       - "tests/test_machine_reference_model.py"
       - "docs/machine-reference-model.md"
+      - "docs/bytecode-machine-findings.md"
   workflow_dispatch:
 
 permissions:
