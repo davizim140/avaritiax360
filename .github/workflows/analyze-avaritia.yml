@@ -10,6 +10,7 @@ on:
       - "tools/package_consolecraft.py"
       - "tools/disassemble_machines.sh"
       - "tools/verify_gui_assets.py"
+      - "tools/validate_consolecraft_pack.py"
       - "tools/machine_reference_model.py"
       - "tests/test_machine_reference_model.py"
       - "docs/machine-reference-model.md"
@@ -50,6 +51,8 @@ jobs:
         run: python3 tools/build_consolecraft.py Avaritia.jar
       - name: Preserve source-faithful Extreme Crafting recipes
         run: python3 tools/build_extreme_catalog.py Avaritia.jar
+      - name: Validate generated native pack and Extreme catalog
+        run: python3 tools/validate_consolecraft_pack.py
       - name: Package Avaritia 0.2.0
         run: python3 tools/package_consolecraft.py
       - uses: actions/upload-artifact@v4
