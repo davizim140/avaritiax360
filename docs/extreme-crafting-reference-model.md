@@ -2,23 +2,35 @@
 
 ## Escopo
 
-`tools/extreme_crafting_reference_model.py` implementa um matcher offline para testar as regras de uma receita shaped em uma grade 9×9. Não registra receitas no ConsoleCraft, não abre interface e não consome itens em jogo.
+`tools/extreme_crafting_reference_model.py` implementa um matcher offline e um planejador de transação para uma fabricação por vez. Não registra receitas no ConsoleCraft, não abre interface e não altera inventários do jogo.
 
-## Regras modeladas
+## Correspondência de receita
 
 - Grade deve ter exatamente 9 linhas e 9 colunas.
 - Padrões compactos são preservados; durante o matching, linhas são preenchidas à direita até a largura máxima.
 - O padrão pode ocupar qualquer posição válida dentro da grade 9×9.
 - O matcher aceita orientação original e espelhamento horizontal.
-- Espaços vazios dentro do padrão precisam corresponder a slots vazios.
-- Todos os slots fora da área ocupada pelo padrão também precisam estar vazios.
+- Espaços vazios dentro do padrão e todos os slots fora da área ocupada precisam estar vazios.
 - Ingredientes podem ser ID de item, lista de IDs alternativos ou tag expandida pelo chamador.
-- Símbolos sem entrada correspondente em `key`, grade inválida e padrões fora de 1–9 células/linhas são rejeitados.
+- A função `find_extreme_shaped_match` informa linha, coluna e se o padrão foi espelhado.
 
-## Por que é separado do runtime
+## Transação de fabricação de referência
 
-O catálogo de 15 receitas continua em `experimental/extreme_recipes.json` com estado `DATA_ONLY_NOT_REGISTERED`. Este matcher permite validar a semântica de alinhamento e ingredientes em testes Python, mas a implementação jogável ainda precisa de API nativa para 81 slots, inventário persistente, consumo/entrega atômicos, registro de receitas e tela.
+`craft_extreme_shaped_once` cria uma cópia dos inventários e retorna o novo estado apenas quando toda a operação pode ser concluída:
+1. Confirma grade e contagens 9×9 coerentes.
+2. Encontra uma correspondência exata.
+3. Confirma que o resultado cabe na pilha de saída, inclusive quando já existe uma pilha do mesmo item.
+4. Consome uma unidade de cada célula ocupada pelo padrão.
+5. Limpa células cuja contagem chegou a zero e acrescenta o resultado.
+
+Se não houver receita, se a saída tiver outro item ou se houver overflow, retorna `None` e não altera os dados de entrada. A função não muta os argumentos originais.
+
+## Limites importantes
+
+O modelo representa uma única fabricação e uma saída de uma pilha com capacidade configurável (64 por padrão). Ainda não implementa shift-click, slots reais do jogador, sincronização multiplayer, salvamento do mundo, bloqueios concorrentes ou transação nativa no Xbox. Isso precisa ser adaptado às APIs reais do ConsoleCraft antes de ser considerado jogável.
+
+O catálogo de 15 receitas continua em `experimental/extreme_recipes.json` com estado `DATA_ONLY_NOT_REGISTERED`. Este modelo testa semântica offline; não ativa essas receitas no loader.
 
 ## Testes
 
-`tests/test_extreme_crafting_reference_model.py` cobre alinhamento nos cantos e no centro, espelhamento, tags, alternativas, espaços vazios, itens excedentes e entradas inválidas.
+`tests/test_extreme_crafting_reference_model.py` cobre alinhamento, espelhamento, tags, alternativas, espaços vazios, itens excedentes, consumo de uma unidade por célula, merge de saída, overflow, saída incompatível, ausência de receita e não-mutação dos dados originais.
