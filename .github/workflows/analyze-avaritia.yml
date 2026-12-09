@@ -1,0 +1,35 @@
+name: Analyze Avaritia JAR
+
+on:
+  push:
+    paths:
+      - ".github/workflows/analyze-avaritia.yml"
+      - "tools/analyze_avaritia.py"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download the pinned Avaritia release asset
+        run: |
+          curl -fL --retry 3 \
+            "https://github.com/davizim140/avaritiax360/releases/download/Teste/Avaritia-1.16.5-4.0.5-universal.jar" \
+            -o Avaritia.jar
+          echo "SHA256:"
+          sha256sum Avaritia.jar
+      - name: Inspect JAR and extract conversion inputs
+        run: python3 tools/analyze_avaritia.py Avaritia.jar
+      - uses: actions/upload-artifact@v4
+        with:
+          name: avaritia-analysis
+          path: |
+            output/avaritia-report.md
+            output/avaritia-report.json
+            output/avaritia-source-assets.zip
+          if-no-files-found: error
+          retention-days: 30
