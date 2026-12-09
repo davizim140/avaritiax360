@@ -17,6 +17,11 @@ ConsoleCraft tenha APIs equivalentes nem que as máquinas já funcionem no port.
   `work()`.
 - O limite de produção é `PRODUCTION_TICKS`, inicializado como
   `7111 / Config.SPEED_NEUTRON_COLLECTOR.get()` usando divisão inteira.
+- A classe `Config` define a opção `Settings / Neutron Collector Ticks / speed`
+  com valor padrão **1**, mínimo **1** e máximo **2.147.483.647**.
+- Portanto, na configuração padrão, o limite é 7.111 chamadas de trabalho.
+  A documentação embutida no bytecode descreve 1 speed como 355,55 segundos
+  (assumindo 20 ticks por segundo) e 2 como aproximadamente metade.
 - Ao atingir o limite, insere uma unidade de `neutron_pile`, se o slot estiver
   vazio ou contiver o mesmo item e tiver menos de 64 unidades.
 - O progresso é zerado após a tentativa de produção e o tile é marcado como
@@ -24,33 +29,49 @@ ConsoleCraft tenha APIs equivalentes nem que as máquinas já funcionem no port.
 - `canWork()` permite trabalhar quando o slot está vazio ou contém menos de
   64 unidades.
 
-**Ainda falta confirmar:** valor padrão e limites de
-`SPEED_NEUTRON_COLLECTOR` na classe de configuração; frequência efetiva no
-jogo depende desse valor e da frequência com que o motor chama `work()`.
+## Compressor — `CompressorTile` e `CompressorRecipe`
 
-## Compressor — `CompressorTile`
-
-- O tile usa a classe `CompressorRecipe` e o tipo de receita registrado em
-  `ModTypes.compres`.
+- O tile usa `CompressorRecipe` e o tipo de receita customizado registrado
+  como `ModTypes.compres`.
+- A receita contém um único `Ingredient`, um `ItemStack` de saída, um custo
+  inteiro e um sinalizador `calc`.
+- A correspondência da receita testa o slot 0 do handler contra esse único
+  ingrediente.
+- `getCost()` retorna o custo armazenado; quando `calc=true`, passa o valor
+  por `Compat.balanceCost(int)`. Logo, o custo efetivo pode depender da
+  compatibilidade/configuração externa.
+- O tile tem dois slots principais no handler: entrada e saída. Mantém também
+  um handler de um slot usado para testar a receita com o item retido.
 - Mantém estado de custo (`cost`), progresso (`progress`), item de entrada
   retido (`input`) e modo de ejeção (`ejecting`).
 - O estado `cost`, `input` e `ejecting` é serializado em NBT com essas
   chaves e restaurado ao carregar.
 - A receita é procurada no RecipeManager usando o tipo customizado e um
   inventário construído a partir do handler interno.
-- A lógica consome itens de entrada para acumular custo, incrementa progresso
-  quando o custo exigido pela receita foi atingido, obtém o resultado da
-  receita e tenta combiná-lo com a saída.
-- Quando a saída aceita o resultado, o progresso é zerado e o custo é reduzido
-  pelo custo da receita; o item de entrada retido é limpo quando o custo chega
-  a zero.
-- A ejeção é uma etapa separada: transfere o item retido para o handler de
-  saída e reduz o custo pela quantidade efetivamente transferida.
+- No lado servidor, o compressor retém a identidade do item processado e
+  consome unidades da entrada enquanto o custo acumulado for menor que o custo
+  exigido pela receita. Cada unidade consumida acrescenta 1 ao custo e zera o
+  progresso.
+- Quando o custo exigido foi acumulado, o progresso aumenta em 1 por chamada
+  de `work()`; o resultado da receita é combinado com o slot de saída.
+- Se a combinação for aceita, o resultado é colocado/adicionado na saída, o
+  progresso é zerado e o custo é reduzido pelo custo da receita. O item retido
+  é limpo quando o custo chega a zero.
+- Com ejeção ativada e custo restante, o tile tenta transferir o item retido
+  para o handler auxiliar. O custo é reduzido pela quantidade efetivamente
+  transferida; quando zera, limpa o item retido e desativa a ejeção.
+- O handler customizado usa limite padrão de pilha 64, permite limites por slot,
+  validação configurável e slots marcados como saída. Slots de saída bloqueiam
+  inserção normal e permitem extração; slots não marcados como saída bloqueiam
+  extração normal.
 
-**Ainda falta confirmar:** implementação completa de `CompressorRecipe`,
-regras exatas de combinação/validação do inventário, valores de custo das
-receitas e comportamento visual/UI. Não assumir que uma receita do catálogo
-JSON do port equivale a uma `CompressorRecipe` registrada no Forge.
+**Limites da análise:** o bytecode de `CompressorTile.work()` incrementa
+`progress`, mas não foi identificado nesse método um limiar de tempo que
+precise ser alcançado antes de produzir; a saída depende da combinação aceitar
+o resultado. Os valores efetivos de custo de cada receita dependem dos dados
+de receita e, quando `calc=true`, de `Compat.balanceCost`. Não assumir que
+um JSON comum do catálogo do port equivale a uma `CompressorRecipe` registrada
+no Forge.
 
 ## Consequência para o port ConsoleCraft
 
