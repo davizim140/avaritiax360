@@ -263,7 +263,7 @@ class RepeatedShiftCraftTests(unittest.TestCase):
 
     def test_stops_before_next_result_would_overflow(self):
         grid, counts = self.make_state(3)
-        items, qty = ["infinity_ingot"] + [None] * 35, [63] + [0] * 35
+        items, qty = ["infinity_ingot"] + ["stone"] * 35, [63] + [64] * 35
         result = shift_craft_extreme_shaped(
             grid, counts, items, qty, ["A"], {"A": "gem"},
             "infinity_ingot", 2)
