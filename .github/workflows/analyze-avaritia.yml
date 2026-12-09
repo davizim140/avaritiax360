@@ -13,6 +13,7 @@ on:
       - "tests/test_machine_reference_model.py"
       - "docs/machine-reference-model.md"
       - "docs/bytecode-machine-findings.md"
+      - "docs/phase-3-machines.md"
   workflow_dispatch:
 
 permissions:
