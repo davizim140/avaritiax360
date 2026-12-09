@@ -20,7 +20,6 @@ with zipfile.ZipFile(jar) as z:
     lang_path = "assets/avaritia/lang/en_us.json"
     lang = read_json(lang_path) if lang_path in names else {}
 
-    # IDs are included only when recovered from the mod's central registration class.
     registered_items = {
         "neutron_pile":"neutron_pile", "neutron_nugget":"neutron_nugget",
         "neutronium_ingot":"neutronium_ingot", "neutronium_gear":"neutronium_gear",
@@ -61,7 +60,6 @@ with zipfile.ZipFile(jar) as z:
         display=lang.get(key, item_id.replace("_"," ").title())
         items.append({"id":item_id,"name":{"en_us":display},"texture":target})
 
-    # Only simple full-cube blocks: the native loader does not implement machine tile entities.
     block_specs=[
         ("neutronium_block","neutronium","metal",10),
         ("crystal_matrix_block","crystal_matrix","metal",5),
@@ -111,7 +109,6 @@ with zipfile.ZipFile(jar) as z:
             if isinstance(v,dict) and "tag" in v:
                 return v["tag"].startswith("minecraft:")
             return False
-        ingredients=[]
         if typ=="minecraft:crafting_shaped":
             valid=all(ingredient_ok(v) for v in (obj.get("key") or {}).values())
         else:
@@ -121,17 +118,14 @@ with zipfile.ZipFile(jar) as z:
         recipes.append(obj)
         (out/"recipes"/(Path(path).stem+".json")).write_text(json.dumps(obj,indent=2,ensure_ascii=False)+"\n")
 
-manifest={"id":"avaritia","name":"Avaritia — ConsoleCraft Native (compatibility baseline)","version":"0.1.0","blocks":blocks,"items":items,"recipes":recipes}
+manifest={"id":"avaritia","name":"Avaritia — ConsoleCraft Native","version":"0.2.0","blocks":blocks,"items":items,"recipes":recipes}
 (out/"mod.json").write_text(json.dumps(manifest,indent=2,ensure_ascii=False)+"\n")
 report={
  "source_jar":jar.name,"source_sha256":hashlib.sha256(jar.read_bytes()).hexdigest(),
- "native_pack_version":"0.1.0","blocks_emitted":len(blocks),"items_emitted":len(items),
+ "native_pack_version":"0.2.0","blocks_emitted":len(blocks),"items_emitted":len(items),
  "recipes_emitted":len(recipes),"skipped_items":skipped_items,"skipped_blocks":skipped_blocks,
  "skipped_recipe_count":len(skipped_recipes),"skipped_recipes":skipped_recipes,
- "limitations":["No machine/tile-entity behavior","No Extreme Crafting implementation","No Infinity tool/armor abilities","No Endest Pearl projectile","No custom renderers or GUIs","Only vanilla namespace ingredients and included native items are accepted"]
+ "limitations":["Extreme Crafting recipes are preserved separately as experimental data and are not registered by ConsoleCraft phase 1","No Extreme Crafting Table engine/screen","No Neutronium Compressor behavior","No Infinity tool/armor abilities","No Endest Pearl projectile","No custom renderers or GUIs"]
 }
 (out/"PORT-REPORT.json").write_text(json.dumps(report,indent=2,ensure_ascii=False)+"\n")
-with zipfile.ZipFile("output/avaritia-consolecraft-0.1.0.zip","w",zipfile.ZIP_DEFLATED) as z:
-    for p in out.rglob("*"):
-        if p.is_file(): z.write(p,p.relative_to(out.parent))
 print(json.dumps({k:report[k] for k in ("blocks_emitted","items_emitted","recipes_emitted","skipped_recipe_count","skipped_items","skipped_blocks")},indent=2))
