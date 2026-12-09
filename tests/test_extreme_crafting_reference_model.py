@@ -6,6 +6,8 @@ from tools.extreme_crafting_reference_model import (
     quick_move_stack,
     quick_move_extreme_table_stack,
     shift_craft_extreme_shaped,
+    snapshot_extreme_table,
+    restore_extreme_table,
 )
 
 
@@ -291,6 +293,51 @@ class RepeatedShiftCraftTests(unittest.TestCase):
         self.assertEqual(counts, original_counts)
         self.assertEqual(player_items, [None] * 36)
         self.assertEqual(player_counts, [0] * 36)
+
+
+
+class ExtremeTablePersistenceTests(unittest.TestCase):
+    def test_snapshot_round_trip_preserves_all_81_cells(self):
+        grid = empty_grid()
+        counts = [[0] * 9 for _ in range(9)]
+        grid[0][0], counts[0][0] = "avaritia:infinity_ingot", 2
+        grid[8][8], counts[8][8] = "minecraft:diamond", 64
+        payload = snapshot_extreme_table(grid, counts)
+        restored_grid, restored_counts = restore_extreme_table(payload)
+        self.assertEqual(restored_grid, grid)
+        self.assertEqual(restored_counts, counts)
+        self.assertEqual(payload["schema_version"], 1)
+
+    def test_snapshot_is_independent_from_source_arrays(self):
+        grid = empty_grid()
+        counts = [[0] * 9 for _ in range(9)]
+        grid[3][3], counts[3][3] = "gem", 4
+        payload = snapshot_extreme_table(grid, counts)
+        grid[3][3], counts[3][3] = None, 0
+        self.assertEqual(payload["items"][3][3], "gem")
+        self.assertEqual(payload["counts"][3][3], 4)
+
+    def test_restore_rejects_unknown_schema_version(self):
+        payload = snapshot_extreme_table(empty_grid(), [[0] * 9 for _ in range(9)])
+        payload["schema_version"] = 99
+        with self.assertRaises(ValueError):
+            restore_extreme_table(payload)
+
+    def test_restore_rejects_wrong_dimensions(self):
+        payload = snapshot_extreme_table(empty_grid(), [[0] * 9 for _ in range(9)])
+        payload["width"] = 8
+        with self.assertRaises(ValueError):
+            restore_extreme_table(payload)
+
+    def test_restore_rejects_inconsistent_item_count(self):
+        payload = snapshot_extreme_table(empty_grid(), [[0] * 9 for _ in range(9)])
+        payload["items"][1][1] = "gem"
+        with self.assertRaises(ValueError):
+            restore_extreme_table(payload)
+
+    def test_snapshot_rejects_invalid_count_grid(self):
+        with self.assertRaises(ValueError):
+            snapshot_extreme_table(empty_grid(), [[0] * 8 for _ in range(9)])
 
 if __name__ == "__main__":
     unittest.main()
