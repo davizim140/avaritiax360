@@ -8,6 +8,9 @@ on:
       - "tools/build_consolecraft.py"
       - "tools/build_extreme_catalog.py"
       - "tools/package_consolecraft.py"
+      - "tools/machine_reference_model.py"
+      - "tests/test_machine_reference_model.py"
+      - "docs/machine-reference-model.md"
   workflow_dispatch:
 
 permissions:
@@ -18,6 +21,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Test abstract machine invariants
+        run: python3 -m unittest discover -s tests -v
       - name: Download and verify the pinned Avaritia release asset
         run: |
           curl -fL --retry 3 \
