@@ -58,13 +58,29 @@ jobs:
         run: python3 tools/build_extreme_catalog.py Avaritia.jar
       - name: Validate generated native pack and Extreme catalog
         run: python3 tools/validate_consolecraft_pack.py
-      - name: Package Avaritia 0.2.0
+      - name: Add experimental Extreme Table UI reference assets
+        run: |
+          mkdir -p output/avaritia-consolecraft/experimental/ui
+          cp output/gui-assets/assets/avaritia/textures/gui/extreme_gui.png output/avaritia-consolecraft/experimental/ui/extreme_gui_reference.png
+          cat > output/avaritia-consolecraft/experimental/ui/extreme_table_layout.json <<'EOF'
+          {
+            "status": "VISUAL_REFERENCE_ONLY_NOT_OPENED_BY_CONSOLECRAFT",
+            "source_texture": "experimental/ui/extreme_gui_reference.png",
+            "source_resolution": [256, 256],
+            "container_reference": "ExtremeTableContainer",
+            "grid": {"columns": 9, "rows": 9, "slots": 81},
+            "result_slot": {"x": 210, "y": 80},
+            "player_inventory": {"x": 39, "y": 174},
+            "runtime": "NOT_REGISTERED"
+          }
+          EOF
+      - name: Package Avaritia 0.2.1 experimental table
         run: python3 tools/package_consolecraft.py
       - uses: actions/upload-artifact@v4
         with:
-          name: avaritia-consolecraft-0.2.0
+          name: avaritia-consolecraft-0.2.1
           path: |
-            output/avaritia-consolecraft-0.2.0.zip
+            output/avaritia-consolecraft-0.2.1.zip
             output/avaritia-consolecraft/PORT-REPORT.json
             output/avaritia-consolecraft/mod.json
             output/avaritia-consolecraft/experimental/extreme_recipes.json
