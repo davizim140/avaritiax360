@@ -2,7 +2,8 @@
 set -euo pipefail
 JAR="${1:-Avaritia.jar}"
 OUT="output/bytecode-machines"
-mkdir -p "$OUT/classes"
+GUI_OUT="output/gui-assets"
+mkdir -p "$OUT/classes" "$GUI_OUT"
 
 # Resolve each class from the actual archive path. This avoids assuming that
 # every class lives under the same Java package as the tile classes.
@@ -21,6 +22,10 @@ class_names=(
   CollectorContainer
   ExtremeTableContainer
   ExtremeTableTile
+  BaseContainerScreen
+  CompressorScreen
+  CollectorScreen
+  ExtremeTableScreen
 )
 
 mapfile -t jar_entries < <(zipinfo -1 "$JAR")
@@ -45,8 +50,21 @@ for simple in "${class_names[@]}"; do
   javap -classpath "$JAR" -p -c -constants -s "$class_name" > "$OUT/$simple.javap.txt"
 done
 
+# Preserve the original GUI textures instead of recreating them from guesses.
+gui_entries=()
+for entry in "${jar_entries[@]}"; do
+  if [[ "$entry" == assets/avaritia/textures/gui/*.png ]]; then
+    gui_entries+=("$entry")
+  fi
+done
+for entry in "${gui_entries[@]}"; do
+  mkdir -p "$GUI_OUT/$(dirname "$entry")"
+  unzip -p "$JAR" "$entry" > "$GUI_OUT/$entry"
+done
+printf '%s\n' "${gui_entries[@]}" > "$GUI_OUT/GUI-ASSET-LIST.txt"
+
 {
-  echo "# Machine bytecode extraction"
+  echo "# Machine and GUI bytecode extraction"
   echo
   echo "Input SHA-256:"
   sha256sum "$JAR"
