@@ -25,6 +25,12 @@
 
 Se não houver receita, se a saída tiver outro item ou se houver overflow, retorna `None` e não altera os dados de entrada. A função não muta os argumentos originais.
 
+## Transferência rápida (shift-click)
+
+A função `quick_move_stack` modela a transferência de uma pilha entre dois conjuntos de slots: primeiro completa pilhas existentes do mesmo item e depois ocupa slots vazios, respeitando o limite por pilha. Permite transferência parcial quando o destino fica cheio, retorna `None` quando nada pode ser movido e trabalha em cópias dos arrays. O chamador só deve descontar a origem quando confirmar o plano retornado.
+
+O helper é genérico: ainda não decide o sentido do shift-click, quais faixas representam os 81 slots da bancada ou os 36 slots do jogador, nem executa a transação no servidor do jogo.
+
 ## Limites importantes
 
 O modelo representa uma única fabricação e uma saída de uma pilha com capacidade configurável (64 por padrão). Ainda não implementa shift-click, slots reais do jogador, sincronização multiplayer, salvamento do mundo, bloqueios concorrentes ou transação nativa no Xbox. Isso precisa ser adaptado às APIs reais do ConsoleCraft antes de ser considerado jogável.
@@ -33,4 +39,4 @@ O catálogo de 15 receitas continua em `experimental/extreme_recipes.json` com e
 
 ## Testes
 
-`tests/test_extreme_crafting_reference_model.py` cobre alinhamento, espelhamento, tags, alternativas, espaços vazios, itens excedentes, consumo de uma unidade por célula, merge de saída, overflow, saída incompatível, ausência de receita e não-mutação dos dados originais.
+`tests/test_extreme_crafting_reference_model.py` cobre alinhamento, espelhamento, tags, alternativas, espaços vazios, itens excedentes, consumo de uma unidade por célula, merge de saída, overflow, saída incompatível, ausência de receita, não-mutação dos dados originais e transferência rápida com pilhas existentes, slots vazios, destino cheio e movimentação parcial.
