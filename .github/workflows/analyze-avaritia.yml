@@ -69,3 +69,4 @@ jobs:
             docs/original-screen-analysis.md
           if-no-files-found: error
           retention-days: 30
+# Re-run validation after correcting compact 9x9 recipe pattern checks.
