@@ -13,7 +13,7 @@ Este documento transforma a análise do JAR em requisitos implementáveis para o
 ### Comportamento que o port deve reproduzir
 1. Cada bloco colocado mantém estado próprio, separado de outros coletores.
 2. O progresso avança apenas quando o mundo está ativo e a máquina está carregada.
-3. A velocidade deve ser configurável; não fixar um número sem recuperar o valor padrão do código original.
+3. Reproduzir a configuração original: velocidade padrão 1, mínimo 1; o limite é calculado por divisão inteira `7111 / speed`.
 4. Ao completar um ciclo, adicionar exatamente uma unidade de `avaritia:neutron_pile` ao inventário de saída.
 5. Se a saída estiver cheia, pausar o progresso sem apagar itens nem duplicar produção.
 6. Salvar progresso e inventário ao descarregar/recarregar o mundo.
@@ -37,7 +37,8 @@ O marcador `SOURCE_DEFAULT_REQUIRED` é intencional: o valor numérico original 
 ### Evidência encontrada
 - Avaritia 4.0.5 possui `CompressorTile` e um sistema próprio `CompressorRecipe`.
 - O bloco possui menu/tela dedicados.
-- No handler principal, o slot 1 é a entrada consumida e o slot 0 é usado como saída do resultado.
+- No `CompressorContainer` original, o slot 0 é a entrada (posição visual 117,35) e o slot 1 é a saída (39,35); os FakeSlots de item retido e informação são apenas visuais.
+- O compressor acumula `cost` consumindo unidades da entrada; quando o custo da receita é atingido, tenta inserir o resultado. `progress` é estado apresentado na interface, não um temporizador de fabricação que deva ser presumido.
 - O estado `cost`, `input` (item retido) e `ejecting` é salvo em NBT pelo tile. Não tratar o campo de interface `progress` como um temporizador persistente sem evidência adicional.
 - Não é correto tratar o compressor como uma fornalha: o tipo de receita e as regras de processamento são próprios.
 
@@ -45,24 +46,24 @@ O marcador `SOURCE_DEFAULT_REQUIRED` é intencional: o valor numérico original 
 1. Ler ingredientes do inventário de entrada.
 2. Encontrar uma receita do tipo compressor registrada para a versão do mod.
 3. Verificar se o inventário de saída comporta o resultado antes de consumir ingredientes.
-4. Processar usando progresso persistente.
-5. Consumir ingredientes uma única vez, somente quando o processamento concluir com saída garantida.
-6. Pausar se não houver receita, se faltar ingrediente ou se a saída estiver cheia.
-7. Preservar entrada, saída e progresso após salvar/recarregar.
-8. Não converter receitas Extreme Crafting em receitas de compressor.
+4. Acumular custo consumindo itens de entrada, mantendo a identidade/quantidade retida conforme o estado original.
+5. Ao atingir o custo, inserir o resultado se o slot de saída aceitar a pilha; reduzir o custo pelo custo da receita.
+6. Com saída bloqueada, não apagar o custo acumulado nem duplicar resultado.
+7. Implementar a ejeção do item retido para o handler auxiliar, reduzindo o custo pela quantidade realmente transferida.
+8. Persistir `cost`, `input` e `ejecting`, além dos inventários conforme o contrato nativo do loader.
+9. Não converter receitas Extreme Crafting em receitas de compressor.
 
 ### Estado mínimo persistente proposto
 ```json
 {
   "machine": "avaritia:neutronium_compressor",
   "cost": 0,
-  "progress": 0,
-  "recipe_id": null,
+  "cost": 0,
   "retained_input": null,
   "ejecting": false,
   "input_slot": [],
   "output_slot": [],
-  "schema": 2
+  "schema": 3
 }
 ```
 
@@ -98,6 +99,7 @@ Sem documentação ou exemplos dessas APIs, escrever chamadas concretas seria in
 ### Compressor
 - [ ] Inserir uma combinação válida retirada das receitas originais do compressor.
 - [ ] Confirmar que o resultado aparece quando o custo exigido é acumulado, sem presumir um tempo mínimo de fabricação.
+- [ ] Confirmar ejeção parcial e total do item retido, sem perda ou duplicação.
 - [ ] Encher a saída e confirmar que ingredientes não são consumidos.
 - [ ] Salvar com custo parcial e confirmar restauração de `cost`, item retido e modo de ejeção sem duplicação.
 
