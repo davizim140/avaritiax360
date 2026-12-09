@@ -44,7 +44,9 @@ jobs:
         run: python3 tools/analyze_avaritia.py Avaritia.jar
       - name: Disassemble machine implementation classes
         run: bash tools/disassemble_machines.sh Avaritia.jar
-      - name: Verify original GUI textures\n        run: python3 tools/verify_gui_assets.py\n      - name: Generate ConsoleCraft native baseline
+      - name: Verify original GUI textures
+        run: python3 tools/verify_gui_assets.py
+      - name: Generate ConsoleCraft native baseline
         run: python3 tools/build_consolecraft.py Avaritia.jar
       - name: Preserve source-faithful Extreme Crafting recipes
         run: python3 tools/build_extreme_catalog.py Avaritia.jar
