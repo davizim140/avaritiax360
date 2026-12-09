@@ -6,12 +6,20 @@ mkdir -p "$OUT/classes"
 classes=(
   remby.avaritia.tile.CollectorTile
   remby.avaritia.tile.CompressorTile
+  remby.avaritia.tile.MachineTile
+  remby.avaritia.tile.BaseItemStackHandler
+  remby.avaritia.recipe.CompressorRecipe
+  remby.avaritia.init.Config
   remby.avaritia.block.BaseBlock
   remby.avaritia.init.ModTypes
 )
 for cls in "${classes[@]}"; do
   path="${cls//.//}.class"
   unzip -p "$JAR" "$path" > "$OUT/classes/${cls##*.}.class"
+  if [[ ! -s "$OUT/classes/${cls##*.}.class" ]]; then
+    echo "Missing or empty class in source JAR: $path" >&2
+    exit 1
+  fi
   javap -classpath "$JAR" -p -c -constants -s "$cls" > "$OUT/${cls##*.}.javap.txt"
 done
 {
