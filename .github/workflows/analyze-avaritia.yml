@@ -6,6 +6,8 @@ on:
       - ".github/workflows/analyze-avaritia.yml"
       - "tools/analyze_avaritia.py"
       - "tools/build_consolecraft.py"
+      - "tools/build_extreme_catalog.py"
+      - "tools/package_consolecraft.py"
   workflow_dispatch:
 
 permissions:
@@ -24,18 +26,20 @@ jobs:
           echo "600738683adf602fffcdbc213fbacc1d1a02db2800191d63803bd29fb3b5cada  Avaritia.jar" | sha256sum -c -
       - name: Inspect JAR and extract conversion inputs
         run: python3 tools/analyze_avaritia.py Avaritia.jar
-      - name: Generate conservative ConsoleCraft-native baseline
+      - name: Generate ConsoleCraft native baseline
         run: python3 tools/build_consolecraft.py Avaritia.jar
+      - name: Preserve source-faithful Extreme Crafting recipes
+        run: python3 tools/build_extreme_catalog.py Avaritia.jar
+      - name: Package Avaritia 0.2.0
+        run: python3 tools/package_consolecraft.py
       - uses: actions/upload-artifact@v4
         with:
-          name: avaritia-analysis
+          name: avaritia-consolecraft-0.2.0
           path: |
-            output/avaritia-report.md
-            output/avaritia-report.json
-            output/avaritia-class-strings.json
-            output/avaritia-source-assets.zip
-            output/avaritia-consolecraft-0.1.0.zip
+            output/avaritia-consolecraft-0.2.0.zip
             output/avaritia-consolecraft/PORT-REPORT.json
             output/avaritia-consolecraft/mod.json
+            output/avaritia-consolecraft/experimental/extreme_recipes.json
+            output/avaritia-report.md
           if-no-files-found: error
           retention-days: 30
