@@ -31,6 +31,10 @@ A função `quick_move_stack` modela a transferência de uma pilha entre dois co
 
 O helper é genérico: ainda não decide o sentido do shift-click, quais faixas representam os 81 slots da bancada ou os 36 slots do jogador, nem executa a transação no servidor do jogo.
 
+## Roteamento da Extreme Table
+
+`quick_move_extreme_table_stack` aplica um roteamento de referência entre os grupos de slots confirmados no container original: jogador (36) → bancada (81); bancada (81) → jogador (36); saída → jogador (36). A função valida os tamanhos dos grupos e só devolve cópias atualizadas quando há espaço. A ordem usada é determinística (mescla pilhas compatíveis antes de ocupar slots vazios), mas não é apresentada como reprodução exata do algoritmo shift-click do Forge: a documentação extraída confirma a existência da transferência rápida, não a ordem interna completa.
+
 ## Limites importantes
 
 O modelo representa uma única fabricação e uma saída de uma pilha com capacidade configurável (64 por padrão). Ainda não integra os slots reais da bancada e do jogador, não implementa a lógica de direção/roteamento do container, sincronização multiplayer, salvamento do mundo, bloqueios concorrentes ou transação nativa no Xbox. Isso precisa ser adaptado às APIs reais do ConsoleCraft antes de ser considerado jogável.
