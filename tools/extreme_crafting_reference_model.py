@@ -1,9 +1,7 @@
-"""Pure reference matcher for Avaritia's 9x9 Extreme Shaped recipes.
+"""Offline reference model for Avaritia's 9x9 Extreme Crafting.
 
-This is an offline behavioral model, not a ConsoleCraft runtime integration.
-Grid cells are item-id strings or None/"" for empty cells. Ingredients may be
-an item id, a list of item ids, {"item": id}, or {"tag": tag_id}. Tag values
-are expanded by the caller and supplied in the tags mapping.
+This module is not connected to the ConsoleCraft runtime. It models recipe
+matching and an atomic one-craft inventory transaction for unit-count cells.
 """
 from __future__ import annotations
 
@@ -11,6 +9,7 @@ from typing import Mapping, Sequence
 
 Cell = str | None
 Ingredient = str | Sequence[str] | Mapping[str, str]
+Grid = Sequence[Sequence[Cell]]
 
 
 def _ingredient_matches(cell: Cell, ingredient: Ingredient, tags: Mapping[str, Sequence[str]]) -> bool:
@@ -27,7 +26,7 @@ def _ingredient_matches(cell: Cell, ingredient: Ingredient, tags: Mapping[str, S
     return cell in ingredient
 
 
-def _normalize_grid(grid: Sequence[Sequence[Cell]]) -> list[list[Cell]]:
+def _normalize_grid(grid: Grid) -> list[list[Cell]]:
     if len(grid) != 9 or any(len(row) != 9 for row in grid):
         raise ValueError("Extreme Crafting grid must be exactly 9x9")
     return [[cell or None for cell in row] for row in grid]
@@ -42,57 +41,123 @@ def _normalize_pattern(pattern: Sequence[str]) -> list[str]:
     return [row.ljust(width) for row in pattern]
 
 
+def find_extreme_shaped_match(
+    grid: Grid,
+    pattern: Sequence[str],
+    key: Mapping[str, Ingredient],
+    tags: Mapping[str, Sequence[str]] | None = None,
+    *,
+    allow_mirror: bool = True,
+) -> tuple[int, int, bool] | None:
+    """Return (top, left, mirrored) for the first exact match, or None."""
+    cells = _normalize_grid(grid)
+    rows = _normalize_pattern(pattern)
+    tag_map = tags or {}
+    height, width = len(rows), len(rows[0])
+    for symbol in set("".join(rows)) - {" "}:
+        if symbol not in key:
+            raise ValueError(f"pattern symbol {symbol!r} has no ingredient in key")
+
+    variants = [(rows, False)]
+    mirrored = [row[::-1] for row in rows]
+    if allow_mirror and mirrored != rows:
+        variants.append((mirrored, True))
+
+    for variant, is_mirrored in variants:
+        for top in range(10 - height):
+            for left in range(10 - width):
+                valid = True
+                for y in range(9):
+                    for x in range(9):
+                        py, px = y - top, x - left
+                        if 0 <= py < height and 0 <= px < width:
+                            symbol = variant[py][px]
+                            actual = cells[y][x]
+                            if symbol == " ":
+                                valid = actual is None
+                            else:
+                                valid = _ingredient_matches(actual, key[symbol], tag_map)
+                        else:
+                            valid = cells[y][x] is None
+                        if not valid:
+                            break
+                    if not valid:
+                        break
+                if valid:
+                    return top, left, is_mirrored
+    return None
+
+
 def matches_extreme_shaped(
-    grid: Sequence[Sequence[Cell]],
+    grid: Grid,
     pattern: Sequence[str],
     key: Mapping[str, Ingredient],
     tags: Mapping[str, Sequence[str]] | None = None,
     *,
     allow_mirror: bool = True,
 ) -> bool:
-    """Return whether a compact shaped pattern fits anywhere in a 9x9 grid.
+    """Return whether a compact shaped pattern fits exactly in the 9x9 grid."""
+    return find_extreme_shaped_match(
+        grid, pattern, key, tags, allow_mirror=allow_mirror
+    ) is not None
 
-    Empty spaces inside the pattern and all cells outside its footprint must
-    also be empty. The compact source pattern is not artificially padded in
-    the serialized catalog; padding happens only during matching.
+
+def craft_extreme_shaped_once(
+    grid: Grid,
+    counts: Sequence[Sequence[int]],
+    pattern: Sequence[str],
+    key: Mapping[str, Ingredient],
+    result_item: str,
+    result_count: int,
+    output_item: str | None = None,
+    output_count: int = 0,
+    *,
+    output_capacity: int = 64,
+    tags: Mapping[str, Sequence[str]] | None = None,
+    allow_mirror: bool = True,
+) -> tuple[list[list[Cell]], list[list[int]], str | None, int] | None:
+    """Plan one atomic craft; return new grid/output or None if it cannot craft.
+
+    Each occupied pattern cell consumes one item. The output is a single stack.
+    No caller-owned input is mutated. A full/incompatible output leaves all
+    81 input cells untouched. This models one craft only, not shift-click.
     """
     cells = _normalize_grid(grid)
+    if len(counts) != 9 or any(len(row) != 9 for row in counts):
+        raise ValueError("count grid must be exactly 9x9")
+    qty = [list(row) for row in counts]
+    if any(not isinstance(n, int) or n < 0 for row in qty for n in row):
+        raise ValueError("item counts must be non-negative integers")
+    for y in range(9):
+        for x in range(9):
+            if (cells[y][x] is None) != (qty[y][x] == 0):
+                raise ValueError("empty item IDs and zero counts must agree")
+    if not result_item or result_count <= 0 or output_capacity <= 0:
+        raise ValueError("result and output capacity must be positive")
+    if output_count < 0 or output_count > output_capacity:
+        raise ValueError("invalid existing output count")
+    if output_count and output_item != result_item:
+        return None
+    if output_count + result_count > output_capacity:
+        return None
+
+    match = find_extreme_shaped_match(
+        cells, pattern, key, tags, allow_mirror=allow_mirror
+    )
+    if match is None:
+        return None
+    top, left, is_mirrored = match
     rows = _normalize_pattern(pattern)
-    tag_map = tags or {}
-    height, width = len(rows), len(rows[0])
+    if is_mirrored:
+        rows = [row[::-1] for row in rows]
 
-    for symbol in set("".join(rows)) - {" "}:
-        if symbol not in key:
-            raise ValueError(f"pattern symbol {symbol!r} has no ingredient in key")
+    for py, row in enumerate(rows):
+        for px, symbol in enumerate(row):
+            if symbol == " ":
+                continue
+            y, x = top + py, left + px
+            qty[y][x] -= 1
+            if qty[y][x] == 0:
+                cells[y][x] = None
 
-    variants = [rows]
-    if allow_mirror:
-        mirrored = [row[::-1] for row in rows]
-        if mirrored != rows:
-            variants.append(mirrored)
-
-    for variant in variants:
-        for top in range(10 - height):
-            for left in range(10 - width):
-                matched = True
-                for y in range(9):
-                    for x in range(9):
-                        py, px = y - top, x - left
-                        if 0 <= py < height and 0 <= px < width:
-                            symbol = variant[py][px]
-                            expected = key.get(symbol) if symbol != " " else None
-                            actual = cells[y][x]
-                            if symbol == " ":
-                                if actual is not None:
-                                    matched = False
-                            elif not _ingredient_matches(actual, expected, tag_map):
-                                matched = False
-                        elif cells[y][x] is not None:
-                            matched = False
-                        if not matched:
-                            break
-                    if not matched:
-                        break
-                if matched:
-                    return True
-    return False
+    return cells, qty, result_item, output_count + result_count
