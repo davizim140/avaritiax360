@@ -14,22 +14,32 @@ class CollectorState:
     progress: int = 0
 
 
-def collector_tick(state: CollectorState, *, rate_units: int,
-                   output_capacity: int) -> CollectorState:
-    """Apply one abstract tick; rate_units must be externally verified.
+def collector_progress_limit(speed: int = 1) -> int:
+    """Mirror CollectorTile.PRODUCTION_TICKS = 7111 / configured speed."""
+    if speed < 1:
+        raise ValueError("collector speed must be at least 1")
+    return 7111 // speed
 
-    The model treats one progress unit as one output unit solely as a test
-    abstraction. Replace this mapping if bytecode/runtime analysis proves
-    different semantics.
+
+def collector_tick(state: CollectorState, *, speed: int = 1,
+                   output_capacity: int = 64) -> CollectorState:
+    """Apply one verified CollectorTile work() call.
+
+    The original one-slot output accepts neutron piles up to stack capacity.
+    A full output prevents work; production consumes the accumulated progress
+    and inserts exactly one item when the threshold is reached.
     """
-    if rate_units <= 0:
-        raise ValueError("rate_units must be a verified positive value")
     if output_capacity < 0 or state.stored < 0 or state.progress < 0:
         raise ValueError("negative machine state/capacity")
+    if state.stored > output_capacity:
+        raise ValueError("stored output exceeds slot capacity")
+    limit = collector_progress_limit(speed)
     if state.stored >= output_capacity:
         return CollectorState(state.stored, state.progress)
-    produced = min(rate_units, output_capacity - state.stored)
-    return CollectorState(state.stored + produced, state.progress)
+    progress = state.progress + 1
+    if progress >= limit:
+        return CollectorState(state.stored + 1, 0)
+    return CollectorState(state.stored, progress)
 
 
 @dataclass
