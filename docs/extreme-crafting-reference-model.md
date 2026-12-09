@@ -44,3 +44,10 @@ O catálogo de 15 receitas continua em `experimental/extreme_recipes.json` com e
 ## Testes
 
 `tests/test_extreme_crafting_reference_model.py` cobre alinhamento, espelhamento, tags, alternativas, espaços vazios, itens excedentes, consumo de uma unidade por célula, merge de saída, overflow, saída incompatível, ausência de receita, não-mutação dos dados originais e transferência rápida com pilhas existentes, slots vazios, destino cheio e movimentação parcial.
+
+
+## Retirada repetida do resultado (shift-craft)
+
+`shift_craft_extreme_shaped` simula a retirada repetida do resultado para o inventário do jogador. Em cada ciclo, exige uma receita válida e espaço para entregar a pilha completa do resultado; só então consome um item de cada célula ocupada e registra a entrega. Para quando os ingredientes acabam, a próxima pilha não cabe ou o limite defensivo de ciclos é atingido. O estado inicial nunca é mutado e o retorno contém a quantidade de fabricações, a grade restante e o inventário atualizado do jogador.
+
+Essa é uma política transacional offline. Não comprova a semântica exata do clique do Forge, nem implementa sincronização, eventos de container ou execução no ConsoleCraft/Xbox.
