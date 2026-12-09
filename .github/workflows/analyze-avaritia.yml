@@ -29,6 +29,7 @@ jobs:
           path: |
             output/avaritia-report.md
             output/avaritia-report.json
+            output/avaritia-class-strings.json
             output/avaritia-source-assets.zip
           if-no-files-found: error
           retention-days: 30
