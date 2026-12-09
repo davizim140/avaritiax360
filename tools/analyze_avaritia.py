@@ -9,7 +9,7 @@ out.mkdir(exist_ok=True)
 
 def class_utf8(data):
     """Read CONSTANT_Utf8 entries from a JVM .class constant pool without loading Java."""
-    if len(data) < 10 or data[:4] != b"\\xca\\xfe\\xba\\xbe":
+    if len(data) < 10 or data[:4] != bytes((202, 254, 186, 190)):
         return []
     pos = 8
     count = struct.unpack_from(">H", data, pos)[0]
@@ -87,7 +87,7 @@ with zipfile.ZipFile(jar) as z:
     candidates = []
     for row in all_strings:
         s = row["value"]
-        if re.search(r"(avaritia:|item\\.|block\\.|tile\\.|infinity|neutron|singularity|compressor|collector|extreme|skullfire|endest|crystal_matrix)", s, re.I):
+        if any(k in s.lower() for k in ("avaritia:", "item.", "block.", "tile.", "infinity", "neutron", "singularity", "compressor", "collector", "extreme", "skullfire", "endest", "crystal_matrix")):
             candidates.append(row)
 
     recipe_summary=[]
