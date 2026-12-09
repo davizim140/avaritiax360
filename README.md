@@ -14,7 +14,7 @@ Projeto de conversão do Avaritia Forge 1.16.5 para ConsoleCraft Mod Loader.
 - [x] Textura original da GUI 9x9 e layout de referência incluídos como material visual experimental.
 - [ ] Neutronium Compressor funcional.
 - [ ] Habilidades Infinity e projétil Endest Pearl implementados.
-- [ ] Teste de jogabilidade da versão 0.2.0 no Xbox 360.
+- [ ] Teste de jogabilidade da versão 0.2.1 no Xbox 360.
 
 ## Pacote 0.2.1 experimental
 
@@ -29,7 +29,7 @@ O pacote mantém o mod nativo em `mod.json` e inclui:
 
 ## Build
 
-GitHub → Actions → **Analyze Avaritia JAR**. O workflow baixa o JAR de origem, verifica o SHA-256 e gera o artefato `avaritia-consolecraft-0.2.0`.
+GitHub → Actions → **Analyze Avaritia JAR**. O workflow baixa o JAR de origem, verifica o SHA-256 e gera o artefato `avaritia-consolecraft-0.2.1`.
 
 ## Fonte
 
